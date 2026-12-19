@@ -20,3 +20,7 @@ The API accepts JSON strings for name, mobile, email, service, doctor, date, tim
 
 Before live use, replace the local inbox with access-controlled storage, add rate limits, retention controls and staff workflows, review privacy and consent requirements, and update the demo wording and integration tests. Keep Vite development and preview servers local.
 
+
+## Optional analytics
+
+The footer stores a Google Analytics opt-in in local storage. Analytics.tsx loads Firebase Web SDK 13.5.1 from Google on opted-in visits to /about, /guide and /contact without query strings or fragments. The home and booking forms, doctor and treatment pages are excluded. No appointment data is passed to Firebase. Browser tests mock the CDN modules. Check live delivery separately in the project analytics dashboard after deployment.

@@ -1,4 +1,5 @@
-﻿import React, { useState, useEffect, useRef } from "react";
+﻿import { AnalyticsPreference } from "./Analytics";
+import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight,
@@ -862,6 +863,7 @@ function App() {
           </div>
           © {new Date().getFullYear()} {c.name} · Portfolio demo by SK TECH
           DIGITAL
+          <AnalyticsPreference />
         </div>
       </footer>
     </>

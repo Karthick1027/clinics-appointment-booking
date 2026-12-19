@@ -104,6 +104,35 @@ try {
     ).status(),
     400,
   );
+  let loads = 0;
+  await p.route("https://www.gstatic.com/firebasejs/**", async (route) => {
+    loads++;
+    await route.fulfill({
+      contentType: "text/javascript",
+      headers: { "access-control-allow-origin": "*" },
+      body: route.request().url().endsWith("firebase-app.js")
+        ? "export const initializeApp = config => config"
+        : "export const isSupported=async()=>true;export const initializeAnalytics=app=>app;export const setAnalyticsCollectionEnabled=(app,value)=>window.tracking=value?app.measurementId:'disabled'",
+    });
+  });
+  await p.goto("/about");
+  const consent = p.getByRole("checkbox");
+  await consent.waitFor();
+  assert.equal(loads, 0);
+  await consent.check();
+  await p.waitForFunction(() => window.tracking === "G-2H4LJ2LS81");
+  await consent.uncheck();
+  await p.waitForFunction(() => window.tracking === "disabled");
+  await consent.check();
+  await p.waitForFunction(() => window.tracking === "G-2H4LJ2LS81");
+  for (const url of ["/", "/book", "/guide?example=1", "/doctors/maya"]) {
+    await p.goto(url);
+    await consent.waitFor();
+    assert(await consent.isChecked());
+    assert.equal(loads, 2);
+  }
+  await p.goto("/guide");
+  await p.waitForFunction(() => window.tracking === "G-2H4LJ2LS81");
   assert.deepEqual(errors, []);
   await p.close();
   const { build } = await import("vite");
